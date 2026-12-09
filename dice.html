@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎲 雙骰終極大對決</title>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+      --card-bg: rgba(30, 41, 59, 0.85);
+      --card-border: rgba(148, 163, 184, 0.2);
+      --primary: #f59e0b;
+      --primary-hover: #d97706;
+      --accent: #38bdf8;
+      --danger: #f43f5e;
+      --success: #10b981;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', 'Microsoft JhengHei', sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 680px;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      padding: 28px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 1.85rem;
+      background: linear-gradient(to right, #fbbf24, #f472b6, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 20px;
+    }
+
+    /* 規則卡片 */
+    .rules-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 22px;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+
+    .rules-box strong {
+      color: var(--primary);
+    }
+
+    /* 表單輸入區 */
+    .setup-group {
+      margin-bottom: 16px;
+    }
+
+    .setup-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .setup-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      background: rgba(15, 23, 42, 0.8);
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .setup-group input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+    }
+
+    .quick-tags {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+
+    .tag-btn {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tag-btn:hover {
+      background: rgba(56, 189, 248, 0.3);
+    }
+
+    /* 按鈕樣式 */
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 14px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 8px 25px rgba(245, 158, 11, 0.55);
+      transform: translateY(-2px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-secondary {
+      background: rgba(51, 65, 85, 0.8);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      margin-top: 10px;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(71, 85, 105, 0.9);
+    }
+
+    /* 系統廣播橫幅 */
+    .broadcast {
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.15), rgba(56, 189, 248, 0.15));
+      border-left: 4px solid var(--primary);
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 18px;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    /* 記分板 */
+    .scoreboard {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.75);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 20px;
+      border: 1px solid var(--card-border);
+      text-align: center;
+    }
+
+    .score-player .name {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      word-break: break-all;
+    }
+
+    .score-player .wins {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .score-player.computer .wins {
+      color: var(--danger);
+    }
+
+    .round-badge {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fbbf24;
+    }
+
+    /* 對戰舞台 */
+    .arena {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .fighter-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 16px 12px;
+      text-align: center;
+      transition: all 0.3s;
+    }
+
+    .fighter-card.baozi-glow {
+      border-color: #fbbf24;
+      box-shadow: 0 0 25px rgba(251, 191, 36, 0.45);
+      background: rgba(120, 53, 15, 0.25);
+    }
+
+    .fighter-title {
+      font-weight: 700;
+      font-size: 1rem;
+      margin-bottom: 12px;
+      color: #e2e8f0;
+    }
+
+    /* 3D 視覺骰子 */
+    .dice-pair {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .die {
+      width: 62px;
+      height: 62px;
+      background: #f8fafc;
+      border-radius: 14px;
+      box-shadow: inset 0 -4px 0 #cbd5e1, 0 6px 14px rgba(0, 0, 0, 0.4);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 8px;
+      gap: 2px;
+      transition: transform 0.2s;
+    }
+
+    .die.rolling {
+      animation: shakeDice 0.45s infinite linear;
+    }
+
+    @keyframes shakeDice {
+      0% { transform: rotate(0deg) scale(1.05); }
+      25% { transform: rotate(-16deg) scale(1.1); }
+      50% { transform: rotate(0deg) scale(1.05); }
+      75% { transform: rotate(16deg) scale(1.1); }
+      100% { transform: rotate(0deg) scale(1.05); }
+    }
+
+    .pip {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #1e293b;
+      align-self: center;
+      justify-self: center;
+    }
+
+    .pip.red {
+      background: #e11d48;
+      width: 13px;
+      height: 13px;
+    }
+
+    .total-badge {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      min-height: 24px;
+    }
+
+    .baozi-tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 800;
+      animation: popIn 0.3s ease-out;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.5); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* 戰報訊息框 */
+    .result-banner {
+      min-height: 64px;
+      background: rgba(15, 23, 42, 0.85);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 18px;
+      border: 1px solid var(--card-border);
+      font-size: 1.02rem;
+      font-weight: 600;
+      line-height: 1.5;
+    }
+
+    .result-win { border-color: var(--success); color: #34d399; }
+    .result-lose { border-color: var(--danger); color: #fb7185; }
+    .result-draw { border-color: var(--accent); color: #7dd3fc; }
+
+    /* 最終結算畫面 */
+    .final-modal {
+      text-align: center;
+      padding: 16px 8px;
+    }
+
+    .final-trophy {
+      font-size: 4rem;
+      margin-bottom: 10px;
+      animation: bounce 1s infinite alternate;
+    }
+
+    @keyframes bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-10px); }
+    }
+
+    .final-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 480px) {
+      .arena {
+        grid-template-columns: 1fr;
+      }
+      .die {
+        width: 56px;
+        height: 56px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>🎲🎲 雙骰終極大對決 🎲🎲</h1>
+    <p class="subtitle">冒險者第二關試煉 • 先奪 3 勝者稱王</p>
+
+    <!-- 規則說明 -->
+    <div class="rules-box">
+      <div>📜 <strong>遊戲規則：</strong></div>
+      <div>1️⃣ 雙方每次各擲兩顆骰子（1～6 點）。</div>
+      <div>2️⃣ 兩顆點數相同稱為<strong>「🔥 豹子」</strong>，無條件通殺一般點數！</div>
+      <div>3️⃣ 若雙方都有豹子或都沒有豹子，則比較兩顆骰子的<strong>「總點數大小」</strong>。</div>
+      <div>4️⃣ 先獲得 <strong>3 勝</strong> 的一方就是最終贏家！</div>
+    </div>
+
+    <!-- 畫面一：冒險者登錄 -->
+    <div id="setup-screen">
+      <div class="setup-group">
+        <label for="player-name">🧙‍♂️ 請輸入你的冒險者名字：</label>
+        <input type="text" id="player-name" placeholder="例如：無敵小勇者" maxlength="16" />
+      </div>
+
+      <div class="setup-group">
+        <label for="player-equip">⚔️ 請選擇你的使用裝備：</label>
+        <input type="text" id="player-equip" placeholder="例如：黃金鍵盤、魔法魔杖" maxlength="20" />
+        <div class="quick-tags">
+          <button type="button" class="tag-btn" onclick="setEquip('黃金鍵盤')">⌨️ 黃金鍵盤</button>
+          <button type="button" class="tag-btn" onclick="setEquip('魔法魔杖')">🪄 魔法魔杖</button>
+          <button type="button" class="tag-btn" onclick="setEquip('幸運骰盅')">🏆 幸運骰盅</button>
+          <button type="button" class="tag-btn" onclick="setEquip('聖光寶劍')">🗡️ 聖光寶劍</button>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="startGame()">🚀 裝備完成，開始挑戰！</button>
+    </div>
+
+    <!-- 畫面二：對戰主舞台 -->
+    <div id="game-screen" class="hidden">
+      <div class="broadcast" id="broadcast-msg"></div>
+
+      <div class="scoreboard">
+        <div class="score-player">
+          <div class="name" id="sb-player-name">玩家</div>
+          <div class="wins" id="player-score">0</div>
+        </div>
+        <div class="round-badge" id="round-label">第 1 回合</div>
+        <div class="score-player computer">
+          <div class="name">🤖 電腦魔王</div>
+          <div class="wins" id="computer-score">0</div>
+        </div>
+      </div>
+
+      <div class="arena">
+        <!-- 玩家區域 -->
+        <div class="fighter-card" id="player-card">
+          <div class="fighter-title" id="arena-player-title">🎲 你的雙骰</div>
+          <div class="dice-pair">
+            <div class="die" id="p-die-1"></div>
+            <div class="die" id="p-die-2"></div>
+          </div>
+          <div class="total-badge" id="p-total-text">準備擲骰...</div>
+          <div id="p-baozi-badge"></div>
+        </div>
+
+        <!-- 電腦區域 -->
+        <div class="fighter-card" id="computer-card">
+          <div class="fighter-title">🤖 電腦的雙骰</div>
+          <div class="dice-pair">
+            <div class="die" id="c-die-1"></div>
+            <div class="die" id="c-die-2"></div>
+          </div>
+          <div class="total-badge" id="c-total-text">等待中...</div>
+          <div id="c-baozi-badge"></div>
+        </div>
+      </div>
+
+      <div class="result-banner" id="result-banner">
+        👉 點擊下方按鈕（或按空白鍵 / Enter）擲出你的雙骰！
+      </div>
+
+      <button class="btn btn-primary" id="roll-btn" onclick="rollRound()">🎲 擲出雙骰！</button>
+    </div>
+
+    <!-- 畫面三：最終結算 -->
+    <div id="gameover-screen" class="hidden final-modal">
+      <div class="final-trophy" id="final-icon">🏆</div>
+      <div class="final-title" id="final-title">恭喜獲得勝利！</div>
+      <p id="final-desc" style="color: #cbd5e1; margin-bottom: 22px; line-height: 1.6;"></p>
+      <button class="btn btn-primary" onclick="resetMatch()">🔄 再戰一局（保留裝備）</button>
+      <button class="btn btn-secondary" onclick="backToSetup()">🧙‍♂️ 更換名字與裝備</button>
+    </div>
+  </div>
+
+  <script>
+    let playerName = "冒險者";
+    let equipment = "新手木劍";
+    let playerWins = 0;
+    let computerWins = 0;
+    let roundNum = 1;
+    let isRolling = false;
+
+    // 骰子點數位置對照表 (3x3 網格索引 0~8)
+    const pipLayouts = {
+      1: [4],
+      2: [0, 8],
+      3: [0, 4, 8],
+      4: [0, 2, 6, 8],
+      5: [0, 2, 4, 6, 8],
+      6: [0, 2, 3, 5, 6, 8]
+    };
+
+    function renderDie(elementId, value) {
+      const el = document.getElementById(elementId);
+      el.innerHTML = "";
+      const activePips = pipLayouts[value] || [4];
+      for (let i = 0; i < 9; i++) {
+        const cell = document.createElement("div");
+        if (activePips.includes(i)) {
+          cell.className = (value === 1 || value === 4) ? "pip red" : "pip";
+        }
+        el.appendChild(cell);
+      }
+    }
+
+    // 初始化預設骰面
+    ["p-die-1", "p-die-2", "c-die-1", "c-die-2"].forEach((id, idx) => {
+      renderDie(id, (idx % 6) + 1);
+    });
+
+    function setEquip(item) {
+      document.getElementById("player-equip").value = item;
+    }
+
+    function startGame() {
+      const nameInput = document.getElementById("player-name").value.trim();
+      const equipInput = document.getElementById("player-equip").value.trim();
+
+      playerName = nameInput || "無名勇者";
+      equipment = equipInput || "黃金鍵盤";
+
+      document.getElementById("broadcast-msg").innerHTML =
+        `📢 <strong>系統廣播：</strong>原來你是大名鼎鼎的 <strong>${escapeHtml(playerName)}</strong> 啊！<br>` +
+        `你已經裝備了【<strong>${escapeHtml(equipment)}</strong>】，準備好迎接第二關的【擲雙骰】挑戰！`;
+
+      document.getElementById("sb-player-name").textContent = `🧙‍♂️ ${playerName}`;
+      document.getElementById("arena-player-title").textContent = `🎲 ${playerName} 的雙骰`;
+
+      document.getElementById("setup-screen").classList.add("hidden");
+      document.getElementById("game-screen").classList.remove("hidden");
+      resetMatch();
+    }
+
+    function resetMatch() {
+      playerWins = 0;
+      computerWins = 0;
+      roundNum = 1;
+      isRolling = false;
+
+      updateScoreboard();
+      clearRoundEffects();
+
+      document.getElementById("p-total-text").textContent = "準備擲骰...";
+      document.getElementById("c-total-text").textContent = "等待中...";
+      const banner = document.getElementById("result-banner");
+      banner.className = "result-banner";
+      banner.innerHTML = "👉 點擊下方按鈕擲出你的雙骰！";
+
+      document.getElementById("roll-btn").disabled = false;
+      document.getElementById("gameover-screen").classList.add("hidden");
+      document.getElementById("game-screen").classList.remove("hidden");
+    }
+
+    function backToSetup() {
+      document.getElementById("gameover-screen").classList.add("hidden");
+      document.getElementById("game-screen").classList.add("hidden");
+      document.getElementById("setup-screen").classList.remove("hidden");
+    }
+
+    function clearRoundEffects() {
+      document.getElementById("player-card").classList.remove("baozi-glow");
+      document.getElementById("computer-card").classList.remove("baozi-glow");
+      document.getElementById("p-baozi-badge").innerHTML = "";
+      document.getElementById("c-baozi-badge").innerHTML = "";
+    }
+
+    function updateScoreboard() {
+      document.getElementById("player-score").textContent = playerWins;
+      document.getElementById("computer-score").textContent = computerWins;
+      document.getElementById("round-label").textContent = `第 ${roundNum} 回合`;
+    }
+
+    function rand1to6() {
+      return Math.floor(Math.random() * 6) + 1;
+    }
+
+    function rollRound() {
+      if (isRolling || playerWins >= 3 || computerWins >= 3) return;
+      isRolling = true;
+      document.getElementById("roll-btn").disabled = true;
+      clearRoundEffects();
+
+      const diceIds = ["p-die-1", "p-die-2", "c-die-1", "c-die-2"];
+      diceIds.forEach(id => document.getElementById(id).classList.add("rolling"));
+
+      const banner = document.getElementById("result-banner");
+      banner.className = "result-banner";
+      banner.innerHTML = "🎲 骰子高速翻滾中...";
+
+      // 滾動過程隨機切換點數增加動感
+      const animTimer = setInterval(() => {
+        diceIds.forEach(id => renderDie(id, rand1to6()));
+      }, 80);
+
+      setTimeout(() => {
+        clearInterval(animTimer);
+        diceIds.forEach(id => document.getElementById(id).classList.remove("rolling"));
+
+        // 正式產生點數
+        const pDice1 = rand1to6();
+        const pDice2 = rand1to6();
+        const pTotal = pDice1 + pDice2;
+
+        const cDice1 = rand1to6();
+        const cDice2 = rand1to6();
+        const cTotal = cDice1 + cDice2;
+
+        renderDie("p-die-1", pDice1);
+        renderDie("p-die-2", pDice2);
+        renderDie("c-die-1", cDice1);
+        renderDie("c-die-2", cDice2);
+
+        document.getElementById("p-total-text").innerHTML =
+          `擲出【<strong>${pDice1}</strong>】和【<strong>${pDice2}</strong>】 (總點數：<strong>${pTotal}</strong>)`;
+        document.getElementById("c-total-text").innerHTML =
+          `擲出【<strong>${cDice1}</strong>】和【<strong>${cDice2}</strong>】 (總點數：<strong>${cTotal}</strong>)`;
+
+        // 豹子偵測器
+        const pIsBaozi = (pDice1 === pDice2);
+        const cIsBaozi = (cDice1 === cDice2);
+
+        if (pIsBaozi) {
+          document.getElementById("player-card").classList.add("baozi-glow");
+          document.getElementById("p-baozi-badge").innerHTML = `<span class="baozi-tag">🔥 豹子發動！</span>`;
+        }
+        if (cIsBaozi) {
+          document.getElementById("computer-card").classList.add("baozi-glow");
+          document.getElementById("c-baozi-badge").innerHTML = `<span class="baozi-tag">⚡ 電腦豹子！</span>`;
+        }
+
+        // 勝負判斷邏輯
+        if (pIsBaozi && !cIsBaozi) {
+          banner.className = "result-banner result-win";
+          banner.innerHTML = `🔥 哇！${escapeHtml(playerName)} 擲出了【豹子】！<br>🎉 豹子通殺！這回合你贏了！`;
+          playerWins++;
+        } else if (cIsBaozi && !pIsBaozi) {
+          banner.className = "result-banner result-lose";
+          banner.innerHTML = `⚡ 警告！電腦擲出了【豹子】！<br>💥 電腦豹子通殺！這回合電腦贏了！`;
+          computerWins++;
+        } else {
+          const bothBaoziNote = (pIsBaozi && cIsBaozi) ? "🔥 雙方同時擲出豹子，進入總點數對決！<br>" : "";
+          if (pTotal > cTotal) {
+            banner.className = "result-banner result-win";
+            banner.innerHTML = `${bothBaoziNote}🎉 總點數 ${pTotal} 大於 ${cTotal}，這回合你贏了！`;
+            playerWins++;
+          } else if (cTotal > pTotal) {
+            banner.className = "result-banner result-lose";
+            banner.innerHTML = `${bothBaoziNote}💥 總點數 ${cTotal} 大於 ${pTotal}，這回合電腦贏了！`;
+            computerWins++;
+          } else {
+            banner.className = "result-banner result-draw";
+            banner.innerHTML = `${bothBaoziNote}🤝 總點數相同（${pTotal} 點），平手！沒有人得分。`;
+          }
+        }
+
+        roundNum++;
+        updateScoreboard();
+        isRolling = false;
+
+        // 檢查是否有人先達 3 勝
+        if (playerWins === 3 || computerWins === 3) {
+          setTimeout(showFinalResult, 1100);
+        } else {
+          document.getElementById("roll-btn").disabled = false;
+        }
+      }, 650);
+    }
+
+    function showFinalResult() {
+      document.getElementById("game-screen").classList.add("hidden");
+      document.getElementById("gameover-screen").classList.remove("hidden");
+
+      const icon = document.getElementById("final-icon");
+      const title = document.getElementById("final-title");
+      const desc = document.getElementById("final-desc");
+
+      if (playerWins === 3) {
+        icon.textContent = "🏆";
+        title.textContent = "🌟 最終勝利！雙骰賭神誕生 🌟";
+        title.style.color = "#fbbf24";
+        desc.innerHTML = `恭喜 <strong>${escapeHtml(playerName)}</strong> 憑藉【${escapeHtml(equipment)}】，<br>以 <strong>${playerWins} : ${computerWins}</strong> 擊敗了電腦，成為真正的雙骰賭神！`;
+      } else {
+        icon.textContent = "💻";
+        title.textContent = "挑戰失敗，再接再厲！";
+        title.style.color = "#fb7185";
+        desc.innerHTML = `很可惜，電腦以 <strong>${computerWins} : ${playerWins}</strong> 獲得了最終勝利，<br>擦亮你的【${escapeHtml(equipment)}】，下次再來挑戰吧！`;
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // 支援鍵盤 Enter 鍵快速操作
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        if (!document.getElementById("setup-screen").classList.contains("hidden")) {
+          startGame();
+        } else if (!document.getElementById("game-screen").classList.contains("hidden") && !isRolling) {
+          rollRound();
+        }
+      }
+    });
+  </script>
+</body>
+</html>
